@@ -13,13 +13,15 @@ const FAIL_WINDOW_MIN = 15;
 const FAIL_LIMIT = 10; // wrong codes per IP per window
 const REQ_PER_DAY = 10; // picture requests per teammate per 24 hours
 const ORIGIN_RE =
-  /^(https:\/\/rsvp-team[a-z0-9-]*\.vercel\.app|http:\/\/localhost:\d{2,5}|http:\/\/127\.0\.0\.1:\d{2,5})$/;
+  /^(https:\/\/knellz\.github\.io|https:\/\/rsvp-team[a-z0-9-]*\.vercel\.app|http:\/\/localhost:\d{2,5}|http:\/\/127\.0\.0\.1:\d{2,5})$/;
 const EXTRA_ORIGINS = (Deno.env.get("TEAM_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 class HttpError extends Error {
-  constructor(public status: number, msg: string) {
+  status: number;
+  constructor(status: number, msg: string) {
     super(msg);
+    this.status = status;
   }
 }
 

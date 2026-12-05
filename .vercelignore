@@ -2,3 +2,4 @@ dev/
 supabase/
 README.md
 .git/
+publish-pages.sh

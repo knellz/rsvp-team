@@ -1,6 +1,6 @@
 /* R.S.V.P. Team Kit. Locked RSVP look: black base, hot pink neon, condensed bold sans + neon script. */
-@font-face { font-family: "Anton"; src: url("/fonts/Anton-Regular.ttf") format("truetype"); font-display: swap; }
-@font-face { font-family: "Kaushan"; src: url("/fonts/KaushanScript-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Anton"; src: url("fonts/Anton-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Kaushan"; src: url("fonts/KaushanScript-Regular.ttf") format("truetype"); font-display: swap; }
 
 :root {
   --ink: #0a0a0b;
