@@ -198,7 +198,7 @@
   // ---------- Viewer ----------
   function file(item) {
     const blob = state.blobs.get(item.id);
-    return blob ? new File([blob], item.file, { type: "image/jpeg" }) : null;
+    return blob ? new File([blob], item.file, { type: blob.type || "image/jpeg" }) : null;
   }
   async function fetchBlob(item) {
     if (state.blobs.has(item.id)) return state.blobs.get(item.id);

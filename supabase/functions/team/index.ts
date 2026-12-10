@@ -101,7 +101,7 @@ async function media(m: Member) {
     for (const s of data ?? []) if (s.signedUrl && s.path) signed[s.path] = s.signedUrl;
   }
   const items = (rows ?? []).filter((r) => signed[r.path] && signed[r.thumb_path]).map((r) => {
-    const file = r.source_name.replace(/\.[a-z]+$/i, "") + ".jpg";
+    const file = r.source_name.replace(/\.[a-z]+$/i, "") + (r.path.endsWith(".png") ? ".png" : ".jpg");
     return {
       id: r.id,
       title: r.title,
@@ -133,13 +133,15 @@ async function request(m: Member, body: Record<string, unknown>) {
   return { ok: true, requests: await myRequests(m.id) };
 }
 
-function b64(s: unknown): Uint8Array {
+function b64(s: unknown): { bytes: Uint8Array; type: string; ext: string } {
   if (typeof s !== "string" || s.length > 7_000_000) throw new HttpError(400, "Bad file");
   const bin = atob(s);
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  if (out[0] !== 0xff || out[1] !== 0xd8) throw new HttpError(400, "JPEG only");
-  return out;
+  const jpg = out[0] === 0xff && out[1] === 0xd8;
+  const png = out[0] === 0x89 && out[1] === 0x50 && out[2] === 0x4e && out[3] === 0x47;
+  if (!jpg && !png) throw new HttpError(400, "JPEG or PNG only");
+  return { bytes: out, type: png ? "image/png" : "image/jpeg", ext: png ? "png" : "jpg" };
 }
 
 const slug = (s: string) => s.replace(/\.[a-z]+$/i, "").replace(/[^A-Za-z0-9-]+/g, "-").slice(0, 120);
@@ -154,11 +156,14 @@ async function admin(action: string, body: Record<string, unknown>) {
       const source = str(body.source_name, 160);
       const category = str(body.category, 10);
       if (!["pictures", "banners", "slides"].includes(category)) throw new HttpError(400, "Bad category");
-      const path = `${category}/${slug(source)}.jpg`;
-      const thumb = `thumbs/${slug(source)}.jpg`;
-      for (const [p, data] of [[path, body.full_b64], [thumb, body.thumb_b64]] as const) {
-        const { error } = await sb.storage.from(BUCKET).upload(p, b64(data), {
-          contentType: "image/jpeg",
+      const full = b64(body.full_b64); // the original file, stored exactly as sent
+      const small = b64(body.thumb_b64);
+      const path = `${category}/${slug(source)}.${full.ext}`;
+      const thumb = `thumbs/${slug(source)}.${small.ext}`;
+      const { data: old } = await sb.from("team_media").select("path").eq("source_name", source).maybeSingle();
+      for (const [p, f] of [[path, full], [thumb, small]] as const) {
+        const { error } = await sb.storage.from(BUCKET).upload(p, f.bytes, {
+          contentType: f.type,
           upsert: true,
           cacheControl: "3600",
         });
@@ -176,6 +181,7 @@ async function admin(action: string, body: Record<string, unknown>) {
         sort: Number(body.sort) || 0,
       }, { onConflict: "source_name" });
       if (error) throw new HttpError(500, "Row failed: " + error.message);
+      if (old && old.path !== path) await sb.storage.from(BUCKET).remove([old.path]);
       return { ok: true };
     }
     case "admin_remove": {
