@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://bdvkuskctthhdcejtxja.supabase.co; font-src 'self'; connect-src 'self' https://bdvkuskctthhdcejtxja.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0a0a0b">
+  <title>R.S.V.P. Team Kit</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-512.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="make.js" defer></script>
+</head>
+<body>
+  <!-- Sign in: the backstage pass -->
+  <main id="gate" class="gate" hidden>
+    <div class="pass">
+      <img class="pass-logo" src="logo.png" alt="R.S.V.P. Rum, Shots, Vibes &amp; Pretty Girls" width="600" height="209">
+      <p class="pass-kicker">Team kit · Sat Dec 19 · TnR Loft</p>
+      <div class="tear" aria-hidden="true"></div>
+      <form id="gate-form" class="pass-form" autocomplete="off" novalidate>
+        <label for="code">Your team code</label>
+        <input id="code" name="code" inputmode="text" autocapitalize="characters" spellcheck="false"
+               placeholder="XXXX-XXXX-XXXX" maxlength="20" required>
+        <button type="submit" class="btn btn-pink" id="gate-btn">Get in</button>
+        <p class="msg" id="gate-msg" role="alert"></p>
+      </form>
+      <p class="pass-foot">No code? Ask Korey for your link.</p>
+    </div>
+  </main>
+
+  <!-- The kit -->
+  <div id="app" hidden>
+    <header class="top">
+      <img class="top-logo" src="logo.png" alt="R.S.V.P." width="600" height="209">
+      <div class="count" aria-live="polite">
+        <span class="count-num" id="count-num">--</span>
+        <span class="count-label"><span id="count-unit">days</span><br>to R.S.V.P.</span>
+      </div>
+      <p class="facts">Sat Dec 19 · 10PM–4AM · TnR Loft, Brooklyn · Ladies free before 11 · 21+</p>
+      <p class="hello" id="hello"></p>
+    </header>
+
+    <nav class="views" role="tablist" aria-label="Section">
+      <button role="tab" class="view-btn" data-view="make" aria-selected="true">Make a post</button>
+      <button role="tab" class="view-btn" data-view="kit" aria-selected="false">Ready to post</button>
+      <button role="tab" class="view-btn" data-view="approve" id="view-btn-approve" aria-selected="false" hidden>Approve <b id="a-count"></b></button>
+    </nav>
+
+    <div id="view-make" class="make">
+      <section class="step step-pic" aria-labelledby="s1">
+        <h2 class="h2" id="s1"><span class="num">1</span>Picture</h2>
+        <div class="stage">
+          <canvas id="m-canvas" width="1080" height="1350" role="img" aria-label="Your post preview"></canvas>
+          <div class="stage-note" id="m-empty"><strong>No picture yet</strong><span>Tap “Make a picture”. Every one is new.</span></div>
+          <div class="stage-note stage-wait" id="m-wait" hidden><strong>Making your picture</strong><span id="m-secs"></span><i></i></div>
+        </div>
+        <label for="m-note" class="sr">Add a detail</label>
+        <input id="m-note" class="field" maxlength="200" placeholder="Add a detail if you want (e.g. everybody in white)">
+        <button type="button" class="btn btn-pink wide" id="m-new">Make a picture</button>
+        <p class="msg" id="m-msg" role="status"></p>
+        <p class="mini" id="m-recent-h" hidden>Your last pictures · tap one to go back to it</p>
+        <div class="recent" id="m-recent"></div>
+      </section>
+
+      <div class="steps">
+        <section class="step" aria-labelledby="s2">
+          <h2 class="h2" id="s2"><span class="num">2</span>Words on it</h2>
+          <div class="picks" id="m-words"></div>
+          <input id="m-custom" class="field" maxlength="40" placeholder="Your line" aria-label="Your line" hidden>
+          <div class="picks picks-sub" id="m-style"></div>
+        </section>
+
+        <section class="step" aria-labelledby="s3">
+          <h2 class="h2" id="s3"><span class="num">3</span>Caption</h2>
+          <div class="picks" id="m-kind"></div>
+          <button type="button" class="btn btn-ghost wide" id="m-write">Write caption</button>
+          <textarea id="m-cap" maxlength="2500" rows="10" aria-label="Caption" placeholder="Your caption shows here. Change anything you like."></textarea>
+          <p class="msg" id="m-cap-msg" role="status"></p>
+        </section>
+
+        <section class="step" aria-labelledby="s4">
+          <h2 class="h2" id="s4"><span class="num">4</span>Song</h2>
+          <div class="picks" id="m-mood"></div>
+          <div class="song-row"><div class="song none" id="m-song">No song yet</div>
+            <button type="button" class="btn btn-ghost" id="m-another">Pick one</button></div>
+          <p class="mini">Add the song inside Instagram when you post.</p>
+        </section>
+
+        <section class="step finish" aria-labelledby="s5">
+          <h2 class="h2" id="s5"><span class="num">5</span>Take it</h2>
+          <p class="sub">Your own page or your own ads: save it and go.</p>
+          <div class="take">
+            <button type="button" class="btn btn-pink" id="m-save" disabled>Save picture</button>
+            <button type="button" class="btn btn-ghost" id="m-copy">Copy caption</button>
+            <button type="button" class="btn btn-ghost" id="m-link">Copy ticket link</button>
+          </div>
+          <p class="sub send-sub">On our pages or our ads: it goes to Korey first.</p>
+          <div class="send">
+            <label for="m-where" class="sr">Where should it go</label>
+            <select id="m-where" class="field"><option value="page">Our pages</option><option value="ad">Our ads</option></select>
+            <input id="m-sendnote" class="field" maxlength="500" placeholder="Note for Korey (when, who it's for)" aria-label="Note for Korey">
+            <button type="button" class="btn btn-pink" id="m-send" disabled>Send to Korey</button>
+          </div>
+          <p class="msg" id="m-send-msg" role="status"></p>
+          <ol class="reqs" id="m-subs"></ol>
+        </section>
+      </div>
+    </div>
+
+    <div id="view-approve" class="approve" hidden>
+      <p class="hint" id="a-spend"></p>
+      <div id="a-list" class="ap-list"></div>
+      <h2 class="h2" id="a-done-h" hidden>Already answered</h2>
+      <div id="a-done" class="ap-list"></div>
+    </div>
+
+    <div id="view-kit" hidden>
+    <section class="kit" aria-labelledby="kit-h">
+      <h2 id="kit-h" class="h2">Paste this with every post</h2>
+      <div class="chips">
+        <button class="chip" data-copy="link"><span class="chip-k">Ticket link</span><span class="chip-v">posh.vip/e/rsvp-rumshotsvibesand-pretty-girls</span></button>
+        <button class="chip" data-copy="tags"><span class="chip-k">Tag</span><span class="chip-v">@weruntingsnyc @4friendz.ent @topflooreventsja</span></button>
+        <button class="chip" data-copy="hash"><span class="chip-k">Hashtags</span><span class="chip-v">#RSVPDec19 #BrooklynNightlife #DancehallNYC</span></button>
+        <button class="chip chip-all" data-copy="all"><span class="chip-k">Copy all three</span><span class="chip-v">Link, tags and hashtags in one go</span></button>
+      </div>
+      <p class="rule">Only ever post the main Posh link above. Ladies: the free RSVP holds your spot, but you still have to be there before 11.</p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Picture type">
+      <button role="tab" class="tab" data-tab="pictures" aria-selected="true">Pictures <b id="n-pictures">0</b></button>
+      <button role="tab" class="tab" data-tab="banners" aria-selected="false">Banners <b id="n-banners">0</b></button>
+      <button role="tab" class="tab" data-tab="slides" aria-selected="false">Slides <b id="n-slides">0</b></button>
+    </nav>
+
+    <section class="wall-wrap" aria-live="polite">
+      <p class="hint" id="hint"></p>
+      <div class="wall" id="wall"></div>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+
+    <section class="ask" aria-labelledby="ask-h">
+      <h2 id="ask-h" class="h2">Need a picture?</h2>
+      <p class="sub">Tell the studio what you need. Korey signs off on everything before it lands here.</p>
+      <form id="ask-form" novalidate>
+        <div class="kinds" role="radiogroup" aria-label="What do you need">
+          <label class="kind"><input type="radio" name="kind" value="new" checked><span>New picture</span></label>
+          <label class="kind"><input type="radio" name="kind" value="edit"><span>Change one</span></label>
+          <label class="kind"><input type="radio" name="kind" value="other"><span>Something else</span></label>
+        </div>
+        <label for="ask-text" class="sr">What you need</label>
+        <textarea id="ask-text" maxlength="500" rows="4"
+          placeholder="e.g. A Story with my name on it for Friday. Or: party #34 without the logo."></textarea>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="ask-row">
+          <span class="counter" id="ask-count">0 / 500</span>
+          <button type="submit" class="btn btn-pink" id="ask-btn">Send request</button>
+        </div>
+        <p class="msg" id="ask-msg" role="status"></p>
+      </form>
+      <ol class="reqs" id="reqs"></ol>
+    </section>
+
+    </div>
+
+    <footer class="foot">
+      <button class="link" id="refresh">Refresh</button>
+      <span>·</span>
+      <button class="link" id="signout">Sign out</button>
+    </footer>
+  </div>
+
+  <!-- Viewer -->
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="v-title">
+    <div class="v-bar">
+      <button class="v-x" id="v-close" aria-label="Close">✕</button>
+      <span class="v-title" id="v-title"></span>
+      <span class="v-pos" id="v-pos"></span>
+    </div>
+    <div class="v-stage" id="v-stage"></div>
+    <div class="v-actions">
+      <button class="btn btn-ghost" id="v-prev" aria-label="Previous">‹</button>
+      <button class="btn btn-pink v-save" id="v-save">Save</button>
+      <button class="btn btn-ghost" id="v-next" aria-label="Next">›</button>
+    </div>
+    <p class="v-note" id="v-note"></p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
