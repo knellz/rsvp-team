@@ -4,7 +4,7 @@
 set -e
 ROOT="$(pwd)"
 TMP="$(mktemp -d)"
-cp index.html app.js style.css manifest.webmanifest robots.txt logo.png icon-512.png apple-touch-icon.png "$TMP"/
+cp index.html app.js make.js style.css manifest.webmanifest robots.txt logo.png logo-mark.png icon-512.png apple-touch-icon.png "$TMP"/
 cp -r fonts "$TMP"/
 touch "$TMP/.nojekyll"
 cd "$TMP"

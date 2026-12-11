@@ -89,9 +89,8 @@
   });
   $("signout").addEventListener("click", () => {
     localStorage.removeItem(KEY);
-    state.code = ""; state.data = null; state.blobs.clear();
-    $("code").value = "";
-    showGate("");
+    localStorage.removeItem("rsvp_make");
+    location.reload(); // clears everything the last person made
   });
 
   // ---------- Load + render ----------
@@ -109,6 +108,8 @@
     }
     render();
     renderRequests(data.requests || []);
+    window.Kit.signedIn = true;
+    document.dispatchEvent(new Event("kit:in"));
   }
 
   function skeleton() {
@@ -380,6 +381,7 @@
   }
 
   // ---------- Misc ----------
+  window.Kit = { toast: (t) => toast(t), signedIn: false };
   let tt;
   function toast(text) {
     const t = $("toast");

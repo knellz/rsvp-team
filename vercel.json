@@ -16,7 +16,7 @@
       ]
     },
     {
-      "source": "/(app.js|style.css|index.html|)",
+      "source": "/(app.js|make.js|style.css|index.html|)",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     }
   ]
